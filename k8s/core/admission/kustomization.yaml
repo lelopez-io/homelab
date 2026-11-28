@@ -5,3 +5,4 @@ resources:
   - lan-services.yaml
   - host-access.yaml
   - pod-security-labels.yaml
+  - client-label.yaml

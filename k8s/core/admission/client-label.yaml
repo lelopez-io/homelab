@@ -1,0 +1,39 @@
+---
+# Only the namespaces named here may carry minecraft.lan/client, the label
+# that opens the console gateway's port in the minecraft namespace (see
+# k8s/apps/minecraft/networkpolicy.yaml). The policy has no exception for
+# Flux or an admin: a namespace that needs the port is named below by a
+# reviewed change. Removing the label is always allowed.
+#
+# A network proof creates mc-net-proof for the length of its run and labels
+# it, to show the gateway refuses a caller that is not on its list. The
+# gateway's caller list is what refuses that namespace, so the
+# open port is no grant: keep it off the list in console-gateway-callers.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: client-label
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["namespaces"]
+  variables:
+    - name: approved
+      expression: "['oyemati', 'mc-net-proof']"
+  validations:
+    - expression: >-
+        !(object.metadata.?labels.orValue({}).exists(k, k == 'minecraft.lan/client')) ||
+        object.metadata.name in variables.approved
+      messageExpression: "'namespace ' + object.metadata.name + ' may not carry minecraft.lan/client; add it to the approved list in k8s/core/admission/client-label.yaml'"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: client-label
+spec:
+  policyName: client-label
+  validationActions: ["Deny"]
