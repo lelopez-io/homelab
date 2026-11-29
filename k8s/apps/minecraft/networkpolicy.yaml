@@ -9,7 +9,9 @@ spec:
   policyTypes:
     - Ingress
     - Egress
-  # Rcon stays closed: its Service is cluster-local and nothing calls it.
+  # Rcon is open to the console gateway's namespace and to nothing else.
+  # The label is trusted because the admission policy rcon-label lets only
+  # that namespace carry it.
   ingress:
     # Java and Bedrock players arrive through the gateway's routes on LAN
     # and through the tunnel's frpc on WAN; both dial the Services, and
@@ -34,6 +36,13 @@ spec:
           port: 25565
         - protocol: UDP
           port: 19132
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              minecraft.lan/rcon: "true"
+      ports:
+        - protocol: TCP
+          port: 25575
     # Console gateway callers, from namespaces labelled as its clients.
     # The gateway checks each caller's token before it answers.
     - from:
