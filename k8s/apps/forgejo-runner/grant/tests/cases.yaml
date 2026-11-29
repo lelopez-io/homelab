@@ -512,8 +512,8 @@
   want: deny
   resource: networkpolicies
   object: {"spec":{"podSelector":{},"policyTypes":["Ingress","Egress"],"egress":[{"to":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"plex"}}}],"ports":[{"protocol":"TCP","port":3926}]}]}}
-- name: "egress to the game namespace on its listed port"
-  want: admit
+- name: "egress to the game namespace on its old listed port, now gone with the sidecar"
+  want: deny
   resource: networkpolicies
   object: {"spec":{"podSelector":{},"policyTypes":["Ingress","Egress"],"egress":[{"to":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"minecraft"}},"podSelector":{"matchLabels":{"app.kubernetes.io/name":"minecraft"}}}],"ports":[{"protocol":"TCP","port":25580}]}]}}
 - name: "egress to the game namespace on another port"

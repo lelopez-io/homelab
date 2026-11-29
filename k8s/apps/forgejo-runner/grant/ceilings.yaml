@@ -53,7 +53,6 @@ spec:
           'kube-system': [53],
           'versitygw': [7070],
           'plex': [3926],
-          'minecraft': [25580],
           'oyecalli': [25580]
         }
     - name: egressApps
@@ -62,7 +61,6 @@ spec:
           'kube-system': '',
           'versitygw': 'versitygw',
           'plex': 'plex-media-server',
-          'minecraft': 'minecraft',
           'oyecalli': 'oyecalli'
         }
     # The RFC1918 blocks, the tailnet's 100.64.0.0/10 and the metadata block
