@@ -78,6 +78,31 @@ spec:
           - name: patches
             configMap:
               name: minecraft-patches
+      # The gateway's datapack. Items give each key its path and there is no
+      # subPath, so a release's edit reaches the running pod and a reload
+      # applies it; optional, so a missing key never blocks the game's start.
+      - volumeMounts:
+          - name: datapack
+            mountPath: /data/world/datapacks/oyecalli
+            readOnly: true
+        volumes:
+          - name: datapack
+            configMap:
+              name: minecraft-datapack
+              optional: true
+              items:
+                - key: pack.mcmeta
+                  path: pack.mcmeta
+                - key: ping.mcfunction
+                  path: data/oyecalli/function/ping.mcfunction
+                - key: move_block.mcfunction
+                  path: data/oyecalli/function/move_block.mcfunction
+                - key: move_block_do.mcfunction
+                  path: data/oyecalli/function/move_block_do.mcfunction
+                - key: move_player.mcfunction
+                  path: data/oyecalli/function/move_player.mcfunction
+                - key: move_player_do.mcfunction
+                  path: data/oyecalli/function/move_player_do.mcfunction
     # The server never calls the API, so the pod mounts no token of its
     # own; a container that needs one projects it.
     extraPodSpec:

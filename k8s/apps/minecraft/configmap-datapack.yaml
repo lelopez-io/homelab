@@ -1,0 +1,64 @@
+---
+# The datapack the console gateway's item moves need. Flux creates it once
+# and never updates it: the gateway's release runs own its data from then on,
+# and policy.yaml in the forge run grant lets them patch only this object here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: minecraft-datapack
+  namespace: minecraft
+  annotations:
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
+data:
+  pack.mcmeta: |
+    {
+      "pack": {
+        "description": "oyecalli: moves an item between containers in one tick",
+        "min_format": 121,
+        "max_format": 121
+      }
+    }
+  ping.mcfunction: |
+    # Says the pack is installed. The Writer writes a key of its own with pong set to
+    # -1, runs this with that key, and reads pong, so two Writers never share an answer.
+    $data modify storage oyecalli:w $(key).pong set value 1
+  move_block.mcfunction: |
+    # Moves the stack in one slot of a container into an empty slot of another, in
+    # one tick, so no player, hopper or swap can act between the copy and the clear.
+    # Arguments, from storage oyecalli:w under the move's key: sx sy sz sn (the
+    # source block and slot), dx dy dz dn (the target block and slot), id, count,
+    # key. Every one is an integer, or the key, which the Writer makes of hex digits,
+    # or id, a kind that the Writer has checked is made of lower case letters, digits
+    # and the characters underscore, colon, slash and dot, and nothing else.
+    # The target must be a block that keeps its stacks in an Items list, as a chest,
+    # a trapped chest and a barrel do; a decorated pot, a jukebox and the like do not,
+    # and a chest whose loot is not yet generated, which has a LootTable and shows no
+    # Items, is refused too, since a copy would make the loot appear and overwrite it.
+    $execute unless block $(dx) $(dy) $(dz) minecraft:chest unless block $(dx) $(dy) $(dz) minecraft:trapped_chest unless block $(dx) $(dy) $(dz) minecraft:barrel run return fail
+    $execute if data block $(dx) $(dy) $(dz) LootTable run return fail
+    $execute if data block $(sx) $(sy) $(sz) Items[{Slot:$(sn)b,id:"$(id)",count:$(count)}] unless data block $(dx) $(dy) $(dz) Items[{Slot:$(dn)b}] run function oyecalli:move_block_do with storage oyecalli:w $(key)
+  move_block_do.mcfunction: |
+    # Copy, clear, and say so. Whenever the answer is not 1 at the end, the target
+    # slot, which was empty when this was called, is emptied again, so the item is
+    # in exactly one place. Called only by move_block.
+    $item replace block $(dx) $(dy) $(dz) container.$(dn) from block $(sx) $(sy) $(sz) container.$(sn)
+    $execute if data block $(dx) $(dy) $(dz) Items[{Slot:$(dn)b,id:"$(id)",count:$(count)}] run item replace block $(sx) $(sy) $(sz) container.$(sn) with minecraft:air
+    $execute if data block $(dx) $(dy) $(dz) Items[{Slot:$(dn)b,id:"$(id)",count:$(count)}] unless data block $(sx) $(sy) $(sz) Items[{Slot:$(sn)b}] run data modify storage oyecalli:w $(key).done set value 1
+    $execute unless data storage oyecalli:w $(key){done:1} run item replace block $(dx) $(dy) $(dz) container.$(dn) with minecraft:air
+  move_player.mcfunction: |
+    # Moves the stack in one slot of an online player's inventory into an empty
+    # slot of a container, in one tick. Arguments, from storage oyecalli:w under the
+    # move's key: player (a name), sn (the inventory slot), dx dy dz dn (the target
+    # block and slot), id, count, key; checked as for move_block. The player must be
+    # in the dimension the function runs in, and the target a chest, a trapped chest
+    # or a barrel.
+    $execute unless block $(dx) $(dy) $(dz) minecraft:chest unless block $(dx) $(dy) $(dz) minecraft:trapped_chest unless block $(dx) $(dy) $(dz) minecraft:barrel run return fail
+    $execute if data block $(dx) $(dy) $(dz) LootTable run return fail
+    $execute if entity @a[name=$(player),distance=0..] if data entity $(player) Inventory[{Slot:$(sn)b,id:"$(id)",count:$(count)}] unless data block $(dx) $(dy) $(dz) Items[{Slot:$(dn)b}] run function oyecalli:move_player_do with storage oyecalli:w $(key)
+  move_player_do.mcfunction: |
+    # Copy, clear, and say so, as move_block_do does, and take the copy back
+    # whenever the answer is not 1. Called only by move_player.
+    $item replace block $(dx) $(dy) $(dz) container.$(dn) from entity $(player) container.$(sn)
+    $execute if data block $(dx) $(dy) $(dz) Items[{Slot:$(dn)b,id:"$(id)",count:$(count)}] run item replace entity $(player) container.$(sn) with minecraft:air
+    $execute if data block $(dx) $(dy) $(dz) Items[{Slot:$(dn)b,id:"$(id)",count:$(count)}] unless data entity $(player) Inventory[{Slot:$(sn)b}] run data modify storage oyecalli:w $(key).done set value 1
+    $execute unless data storage oyecalli:w $(key){done:1} run item replace block $(dx) $(dy) $(dz) container.$(dn) with minecraft:air

@@ -33,8 +33,18 @@ spec:
       expression: "request.resource.group == 'gateway.networking.k8s.io' && request.resource.resource == 'httproutes'"
     - name: isClaim
       expression: "request.resource.group == '' && request.resource.resource == 'persistentvolumeclaims'"
+    # The console gateway's release updates the game's datapack, the one
+    # object outside its namespace it may touch; the platform creates it.
+    - name: isGatewayDatapack
+      expression: >-
+        request.userInfo.username.split(':')[2] == '${FORGE_OWNER}/oyecalli' &&
+        request.operation == 'UPDATE' &&
+        request.resource.group == '' && request.resource.resource == 'configmaps' &&
+        request.namespace == 'minecraft' && request.name == 'minecraft-datapack'
   validations:
-    - expression: "variables.labels[?'forge/repository'].orValue('') == variables.repository"
+    - expression: >-
+        variables.isGatewayDatapack ||
+        variables.labels[?'forge/repository'].orValue('') == variables.repository
       messageExpression: "'a forge run may only touch namespaces labelled forge/repository=' + variables.repository"
     - expression: >-
         !variables.isNamespace || request.operation == 'DELETE' ||
