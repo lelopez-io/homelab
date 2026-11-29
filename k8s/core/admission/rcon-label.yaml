@@ -1,0 +1,33 @@
+---
+# The label minecraft.lan/rcon makes the game's network policy admit a
+# namespace to rcon, so it may sit only on the console gateway's own
+# namespace. Both its name and the repository label it carries are
+# checked: the platform creates that namespace first, so the name is
+# taken, and a forge run cannot change the repository label afterwards.
+# Removing the label is always allowed.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: rcon-label
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["namespaces"]
+  validations:
+    - expression: >-
+        !(object.metadata.?labels.orValue({}).exists(k, k == 'minecraft.lan/rcon')) ||
+        (object.metadata.name == 'oyecalli' &&
+          object.metadata.?labels.orValue({})[?'forge/repository'].orValue('') == 'oyecalli')
+      messageExpression: "'namespace ' + object.metadata.name + ' may not carry minecraft.lan/rcon'"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: rcon-label
+spec:
+  policyName: rcon-label
+  validationActions: ["Deny"]
