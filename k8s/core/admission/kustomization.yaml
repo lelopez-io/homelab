@@ -6,3 +6,4 @@ resources:
   - host-access.yaml
   - pod-security-labels.yaml
   - client-label.yaml
+  - rcon-label.yaml
