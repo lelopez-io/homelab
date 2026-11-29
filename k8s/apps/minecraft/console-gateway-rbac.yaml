@@ -20,9 +20,6 @@ roleRef:
   kind: ClusterRole
   name: console-gateway-token-review
 subjects:
-  - kind: ServiceAccount
-    name: minecraft
-    namespace: minecraft
   # The gateway released into its own namespace; its chart must name its
   # account exactly this.
   - kind: ServiceAccount
