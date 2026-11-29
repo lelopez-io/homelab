@@ -525,3 +525,19 @@
   resource: networkpolicies
   object: {"spec":{"podSelector":{},"policyTypes":["Ingress","Egress"],"egress":[{"to":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"minecraft"}}}],"ports":[{"protocol":"TCP","port":25580}]}]}}
 
+- name: "egress to the gateway's namespace on its listed port"
+  want: admit
+  resource: networkpolicies
+  object: {"spec": {"podSelector": {}, "policyTypes": ["Ingress", "Egress"], "egress": [{"to": [{"namespaceSelector": {"matchLabels": {"kubernetes.io/metadata.name": "oyecalli"}}, "podSelector": {"matchLabels": {"app.kubernetes.io/name": "oyecalli"}}}], "ports": [{"protocol": "TCP", "port": 25580}]}]}}
+- name: "egress to the gateway's namespace on rcon's port"
+  want: deny
+  resource: networkpolicies
+  object: {"spec": {"podSelector": {}, "policyTypes": ["Ingress", "Egress"], "egress": [{"to": [{"namespaceSelector": {"matchLabels": {"kubernetes.io/metadata.name": "oyecalli"}}, "podSelector": {"matchLabels": {"app.kubernetes.io/name": "oyecalli"}}}], "ports": [{"protocol": "TCP", "port": 25575}]}]}}
+- name: "egress to the gateway's namespace without the pod pin"
+  want: deny
+  resource: networkpolicies
+  object: {"spec": {"podSelector": {}, "policyTypes": ["Ingress", "Egress"], "egress": [{"to": [{"namespaceSelector": {"matchLabels": {"kubernetes.io/metadata.name": "oyecalli"}}}], "ports": [{"protocol": "TCP", "port": 25580}]}]}}
+- name: "egress to the gateway's namespace pinned to another app"
+  want: deny
+  resource: networkpolicies
+  object: {"spec": {"podSelector": {}, "policyTypes": ["Ingress", "Egress"], "egress": [{"to": [{"namespaceSelector": {"matchLabels": {"kubernetes.io/metadata.name": "oyecalli"}}, "podSelector": {"matchLabels": {"app.kubernetes.io/name": "minecraft"}}}], "ports": [{"protocol": "TCP", "port": 25580}]}]}}

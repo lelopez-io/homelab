@@ -102,3 +102,57 @@
   labels: {}
   object: {"spec":{"containers":[],"volumes":[{"name":"svc","projected":{"sources":[{"serviceAccountToken":{"path":"token"}}]}}]}}
 
+- name: "the gateway's pod: its account in oyecalli, a token of its own with no audience"
+  want: admit
+  resource: pods
+  namespace: oyecalli
+  labels: {"forge/repository": "oyecalli"}
+  object: {"spec": {"automountServiceAccountToken": false, "serviceAccountName": "console-gateway", "containers": [], "volumes": [{"name": "gateway-auth", "projected": {"sources": [{"serviceAccountToken": {"path": "token", "expirationSeconds": 3600}}]}}]}}
+- name: "the gateway's pod with a shorter lifetime"
+  want: admit
+  resource: pods
+  namespace: oyecalli
+  labels: {"forge/repository": "oyecalli"}
+  object: {"spec": {"automountServiceAccountToken": false, "serviceAccountName": "console-gateway", "containers": [], "volumes": [{"name": "gateway-auth", "projected": {"sources": [{"serviceAccountToken": {"path": "token", "expirationSeconds": 600}}]}}]}}
+- name: "another account in oyecalli asking for the same token"
+  want: deny
+  resource: pods
+  namespace: oyecalli
+  labels: {"forge/repository": "oyecalli"}
+  object: {"spec": {"automountServiceAccountToken": false, "serviceAccountName": "helper", "containers": [], "volumes": [{"name": "gateway-auth", "projected": {"sources": [{"serviceAccountToken": {"path": "token", "expirationSeconds": 3600}}]}}]}}
+- name: "the default account in oyecalli asking for a token"
+  want: deny
+  resource: pods
+  namespace: oyecalli
+  labels: {"forge/repository": "oyecalli"}
+  object: {"spec": {"automountServiceAccountToken": false, "containers": [], "volumes": [{"name": "t", "projected": {"sources": [{"serviceAccountToken": {"path": "token", "expirationSeconds": 3600}}]}}]}}
+- name: "the gateway's account name in another forge namespace"
+  want: deny
+  resource: pods
+  namespace: site-dev
+  labels: {"forge/repository": "site"}
+  object: {"spec": {"automountServiceAccountToken": false, "serviceAccountName": "console-gateway", "containers": [], "volumes": [{"name": "gateway-auth", "projected": {"sources": [{"serviceAccountToken": {"path": "token", "expirationSeconds": 3600}}]}}]}}
+- name: "the gateway's pod with a lifetime over an hour"
+  want: deny
+  resource: pods
+  namespace: oyecalli
+  labels: {"forge/repository": "oyecalli"}
+  object: {"spec": {"automountServiceAccountToken": false, "serviceAccountName": "console-gateway", "containers": [], "volumes": [{"name": "gateway-auth", "projected": {"sources": [{"serviceAccountToken": {"path": "token", "expirationSeconds": 7200}}]}}]}}
+- name: "the gateway's pod with the lifetime unset on a raw object"
+  want: deny
+  resource: pods
+  namespace: oyecalli
+  labels: {"forge/repository": "oyecalli"}
+  object: {"spec": {"automountServiceAccountToken": false, "serviceAccountName": "console-gateway", "containers": [], "volumes": [{"name": "gateway-auth", "projected": {"sources": [{"serviceAccountToken": {"path": "token"}}]}}]}}
+- name: "the gateway's pod that leaves automount unset"
+  want: deny
+  resource: pods
+  namespace: oyecalli
+  labels: {"forge/repository": "oyecalli"}
+  object: {"spec": {"serviceAccountName": "console-gateway", "containers": []}}
+- name: "the gateway's pod with a listed audience still passes"
+  want: admit
+  resource: pods
+  namespace: oyecalli
+  labels: {"forge/repository": "oyecalli"}
+  object: {"spec": {"automountServiceAccountToken": false, "serviceAccountName": "console-gateway", "containers": [], "volumes": [{"name": "gateway-auth", "projected": {"sources": [{"serviceAccountToken": {"path": "token", "audience": "minecraft-console", "expirationSeconds": 600}}]}}]}}
