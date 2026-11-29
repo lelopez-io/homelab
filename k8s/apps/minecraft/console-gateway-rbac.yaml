@@ -23,3 +23,39 @@ subjects:
   - kind: ServiceAccount
     name: minecraft
     namespace: minecraft
+  # The gateway released into its own namespace; its chart must name its
+  # account exactly this.
+  - kind: ServiceAccount
+    name: console-gateway
+    namespace: oyecalli
+---
+# The gateway released into its own namespace follows the game's log
+# through the API instead of a shared file. Pod names change at every
+# rollout, so the rule cannot name one: it covers every pod's log in this
+# namespace, which holds the game.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: console-gateway-game-log
+  namespace: minecraft
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: console-gateway-game-log
+  namespace: minecraft
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: console-gateway-game-log
+subjects:
+  - kind: ServiceAccount
+    name: console-gateway
+    namespace: oyecalli
