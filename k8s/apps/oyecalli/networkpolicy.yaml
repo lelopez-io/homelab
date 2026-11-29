@@ -1,0 +1,51 @@
+---
+# What the gateway's pods may reach and who may reach them, beyond the
+# DNS and own-pod rules every forge namespace is generated with. These are
+# platform objects because the forge run grant refuses a run's policy
+# that admits ingress from another namespace or egress to a private range.
+# The gateway's release changes none of this.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: console-gateway
+  namespace: oyecalli
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Callers, from namespaces labelled as the gateway's clients; the
+    # gateway checks each caller's token and name before it answers.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              minecraft.lan/client: "true"
+      ports:
+        - protocol: TCP
+          port: 25580
+  egress:
+    # The API server, for token reviews and the game's log, reached at the
+    # control plane node addresses after kube-proxy rewrites the Service.
+    - to:
+        - ipBlock:
+            cidr: 192.168.10.30/32
+        - ipBlock:
+            cidr: 192.168.10.31/32
+        - ipBlock:
+            cidr: 192.168.10.32/32
+      ports:
+        - protocol: TCP
+          port: 6443
+    # The game's rcon, on the game pods' container port: an address is
+    # rewritten before egress rules are read.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: minecraft
+          podSelector:
+            matchLabels:
+              app: minecraft
+      ports:
+        - protocol: TCP
+          port: 25575

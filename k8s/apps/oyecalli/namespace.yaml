@@ -1,0 +1,19 @@
+---
+# The console gateway's namespace. The platform creates it so the name is
+# taken before any forge run could ask for it; the gateway's own release
+# then deploys into it as a forge app (forge/repository names its repo).
+# Without a forge/egress label it would get the internet, so it is set
+# to none: the gateway needs DNS, the API server and rcon, which the
+# policies below give it, and nothing else.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: oyecalli
+  labels:
+    forge/repository: oyecalli
+    forge/egress: none
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+    # Admitted to the game's rcon port by its network policy.
+    minecraft.lan/rcon: "true"
