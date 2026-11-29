@@ -1,0 +1,11 @@
+---
+# Created empty, once: Flux never updates it, and the console gateway's
+# release fills it. policy.yaml in the forge run grant lets those runs
+# update this one object here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: minecraft-datapack
+  namespace: minecraft
+  annotations:
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
