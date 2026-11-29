@@ -1,0 +1,64 @@
+# Judged by policy.yaml: the console gateway's release updating the game's
+# datapack, the one object it may touch outside its namespace. The owner
+# stays unsubstituted here, as it is in the policy before Flux applies it.
+- name: "gateway release updates the datapack"
+  want: admit
+  as: "forge:repo:${FORGE_OWNER}/oyecalli:ref:refs/tags/v1.0.0"
+  namespace: minecraft
+  resource: configmaps
+  operation: UPDATE
+  object: {"metadata":{"name":"minecraft-datapack","namespace":"minecraft"}}
+  old: {"metadata":{"name":"minecraft-datapack","namespace":"minecraft"}}
+- name: "gateway release creates the datapack"
+  want: deny
+  as: "forge:repo:${FORGE_OWNER}/oyecalli:ref:refs/tags/v1.0.0"
+  namespace: minecraft
+  resource: configmaps
+  object: {"metadata":{"name":"minecraft-datapack","namespace":"minecraft"}}
+- name: "gateway release updates another configmap in the game namespace"
+  want: deny
+  as: "forge:repo:${FORGE_OWNER}/oyecalli:ref:refs/tags/v1.0.0"
+  namespace: minecraft
+  resource: configmaps
+  operation: UPDATE
+  object: {"metadata":{"name":"minecraft-patches","namespace":"minecraft"}}
+  old: {"metadata":{"name":"minecraft-patches","namespace":"minecraft"}}
+- name: "gateway release updates the game's deployment"
+  want: deny
+  as: "forge:repo:${FORGE_OWNER}/oyecalli:ref:refs/tags/v1.0.0"
+  namespace: minecraft
+  resource: deployments
+  operation: UPDATE
+  object: {"metadata":{"name":"minecraft-datapack","namespace":"minecraft"}}
+  old: {"metadata":{"name":"minecraft-datapack","namespace":"minecraft"}}
+- name: "another repository updates the datapack"
+  want: deny
+  as: "forge:repo:${FORGE_OWNER}/oyemati:ref:refs/tags/v1.0.0"
+  namespace: minecraft
+  resource: configmaps
+  operation: UPDATE
+  object: {"metadata":{"name":"minecraft-datapack","namespace":"minecraft"}}
+  old: {"metadata":{"name":"minecraft-datapack","namespace":"minecraft"}}
+- name: "a second owner's oyecalli updates the datapack"
+  want: deny
+  as: "forge:repo:other/oyecalli:ref:refs/tags/v1.0.0"
+  namespace: minecraft
+  resource: configmaps
+  operation: UPDATE
+  object: {"metadata":{"name":"minecraft-datapack","namespace":"minecraft"}}
+  old: {"metadata":{"name":"minecraft-datapack","namespace":"minecraft"}}
+- name: "gateway release updates a same-named configmap in another namespace"
+  want: deny
+  as: "forge:repo:${FORGE_OWNER}/oyecalli:ref:refs/tags/v1.0.0"
+  namespace: plex
+  resource: configmaps
+  operation: UPDATE
+  object: {"metadata":{"name":"minecraft-datapack","namespace":"plex"}}
+  old: {"metadata":{"name":"minecraft-datapack","namespace":"plex"}}
+- name: "gateway release still writes its own namespace"
+  want: admit
+  as: "forge:repo:${FORGE_OWNER}/oyecalli:ref:refs/tags/v1.0.0"
+  namespace: oyecalli
+  labels: {"forge/repository":"oyecalli"}
+  resource: configmaps
+  object: {"metadata":{"name":"gateway-config","namespace":"oyecalli"}}

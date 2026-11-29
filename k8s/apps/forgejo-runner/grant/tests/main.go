@@ -52,6 +52,7 @@ var kinds = map[string][3]string{
 	"cronjobs":               {"batch", "CronJob", "cronjobs"},
 	"persistentvolumeclaims": {"", "PersistentVolumeClaim", "persistentvolumeclaims"},
 	"httproutes":             {"gateway.networking.k8s.io", "HTTPRoute", "httproutes"},
+	"configmaps":             {"", "ConfigMap", "configmaps"},
 }
 
 func must(err error) {
@@ -130,9 +131,13 @@ func main() {
 			ns = ""
 		}
 		obj := &unstructured.Unstructured{Object: c.Object}
+		name := obj.GetName()
+		if name == "" {
+			name = "x"
+		}
 		gvk := schema.GroupVersionKind{Group: k[0], Version: "v1", Kind: k[1]}
 		gvr := schema.GroupVersionResource{Group: k[0], Version: "v1", Resource: k[2]}
-		attr := admission.NewAttributesRecord(obj, old, gvk, ns, "x", gvr, "", op, opts, false, &user.DefaultInfo{Name: who})
+		attr := admission.NewAttributesRecord(obj, old, gvk, ns, name, gvr, "", op, opts, false, &user.DefaultInfo{Name: who})
 		va := &admission.VersionedAttributes{Attributes: attr, VersionedKind: gvk, VersionedObject: obj, VersionedOldObject: old}
 		res := validator.Validate(context.Background(), gvr, va, nil, &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: ns, Labels: c.Labels}}, celconfig.RuntimeCELCostBudget, nil)
 		got, why := "admit", ""
