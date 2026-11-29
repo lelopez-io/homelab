@@ -10,6 +10,6 @@ spec:
   hard:
     requests.cpu: "1"
     requests.memory: 1536Mi
-    limits.cpu: "6"
+    limits.cpu: "9"
     limits.memory: 10Gi
     pods: "3"
