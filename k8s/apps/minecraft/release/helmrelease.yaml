@@ -78,6 +78,63 @@ spec:
           - name: patches
             configMap:
               name: minecraft-patches
+      # The console gateway's datapack, filled by its release; the copier
+      # containers below put it in the world. Optional, so an empty ConfigMap
+      # never blocks the start.
+      - volumeMounts: []
+        volumes:
+          - name: datapack-src
+            configMap:
+              name: minecraft-datapack
+              optional: true
+              items:
+                - key: pack.mcmeta
+                  path: pack.mcmeta
+                - key: f1.mcfunction
+                  path: data/oyecalli/function/f1.mcfunction
+                - key: f2.mcfunction
+                  path: data/oyecalli/function/f2.mcfunction
+                - key: f3.mcfunction
+                  path: data/oyecalli/function/f3.mcfunction
+                - key: f4.mcfunction
+                  path: data/oyecalli/function/f4.mcfunction
+                - key: f5.mcfunction
+                  path: data/oyecalli/function/f5.mcfunction
+    # The init copy puts the pack in place before the server's first load;
+    # the sidecar copies each later release, which a reload then applies.
+    initContainers:
+      - name: datapack-install
+        image: &copier busybox:1.38@sha256:fd7dc98638c8e305f4dc34e979f1c0fdfdcaeb0fbf8fcff77ae834b6da3d7e6e
+        command: ["sh", "/patches/sync.sh", "once"]
+        volumeMounts: &copierMounts
+          - name: datadir
+            mountPath: /data
+          - name: datapack-src
+            mountPath: /datapack-src
+            readOnly: true
+          - name: patches
+            mountPath: /patches
+            readOnly: true
+        securityContext: &copierSecurity
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          readOnlyRootFilesystem: true
+        resources: &copierResources
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 32Mi
+    sidecarContainers:
+      - name: datapack-sync
+        image: *copier
+        command: ["sh", "/patches/sync.sh"]
+        volumeMounts: *copierMounts
+        securityContext: *copierSecurity
+        resources: *copierResources
     # The server never calls the API, so the pod mounts no token of its
     # own; a container that needs one projects it.
     extraPodSpec:
