@@ -2,6 +2,9 @@
 # Settings the image applies to configs at every start: bStats reporting
 # stays off, and the login throttle is off since every player arrives from
 # the tunnel's one address. A config not yet written is patched next start.
+# sync.sh copies the console gateway's datapack into the world as real
+# files, since the server refuses symlinks there and a ConfigMap volume is
+# made of them; "once" copies and exits, otherwise it follows each change.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -25,3 +28,30 @@ data:
         }
       ]
     }
+  sync.sh: |
+    src=/datapack-src dst=/data/world/datapacks/oyecalli
+    new=/data/.datapack-new old=/data/.datapack-old
+    # A failed copy never stops the game: it says so and leaves the world's
+    # copy as it was, as does an empty source.
+    swap() {
+      if [ -e "$dst" ]; then
+        mv "$dst" "$old" || return 1
+        mv "$new" "$dst" || { mv "$old" "$dst"; return 1; }
+      else
+        mv "$new" "$dst" || return 1
+      fi
+      rm -rf "$old"
+    }
+    sync() {
+      [ -f "$src/pack.mcmeta" ] || return 0
+      rm -rf "$new" "$old" && mkdir -p "$new" /data/world/datapacks &&
+        cp -RL "$src"/* "$new"/ && swap ||
+        { echo "datapack copy failed" >&2; return 1; }
+    }
+    sync
+    [ "$1" = once ] && exit 0
+    last=$(readlink "$src/..data")
+    while sleep 10; do
+      now=$(readlink "$src/..data")
+      [ "$now" = "$last" ] || { sync && last=$now; }
+    done
