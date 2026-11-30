@@ -1,7 +1,7 @@
 ---
-# Settings the image applies to plugin configs at every start: bStats
-# reporting of plugin usage stays off. A config a plugin hasn't written yet
-# is skipped with a warning and patched from its next start.
+# Settings the image applies to configs at every start: bStats reporting
+# stays off, and the login throttle is off since every player arrives from
+# the tunnel's one address. A config not yet written is patched next start.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -15,6 +15,12 @@ data:
           "file": "/data/plugins/bStats/config.yml",
           "ops": [
             {"$set": {"path": "$.enabled", "value": false}}
+          ]
+        },
+        {
+          "file": "/data/bukkit.yml",
+          "ops": [
+            {"$set": {"path": "$.settings.connection-throttle", "value": -1}}
           ]
         }
       ]
