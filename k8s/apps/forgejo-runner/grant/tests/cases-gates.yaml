@@ -57,10 +57,15 @@
   labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
   object: {"spec":{"from":[{"group":"gateway.envoyproxy.io","kind":"SecurityPolicy","namespace":"other-dev"}],"to":[{"group":"","kind":"Service","name":"idp"}]}}
 - name: "grant lending a service to routes"
-  want: deny
+  want: admit
   resource: referencegrants
   labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
   object: {"spec":{"from":[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute","namespace":"other-dev"}],"to":[{"group":"","kind":"Service"}]}}
+- name: "grant lending a service to gRPC routes"
+  want: deny
+  resource: referencegrants
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"from":[{"group":"gateway.networking.k8s.io","kind":"GRPCRoute","namespace":"other-dev"}],"to":[{"group":"","kind":"Service"}]}}
 - name: "grant lending secrets"
   want: deny
   resource: referencegrants
