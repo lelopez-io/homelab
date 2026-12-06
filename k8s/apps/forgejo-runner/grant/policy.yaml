@@ -116,12 +116,15 @@ spec:
           c.backendRefs.all(r,
             r.?group.orValue('') == '' && r.?kind.orValue('Service') == 'Service'))
       message: "a forge app's security policy must reach its providers through Service backendRefs"
-    # An app lends its Services to other apps' gates and nothing more.
+    # An app lends its Services to other apps' gates and routes, and nothing
+    # more; a route still lands only on its own hosts.
     - expression: >-
         !variables.isGrant || request.operation == 'DELETE' ||
-        (object.spec.from.all(f, f.group == 'gateway.envoyproxy.io' && f.kind == 'SecurityPolicy') &&
+        (object.spec.from.all(f,
+            (f.group == 'gateway.envoyproxy.io' && f.kind == 'SecurityPolicy') ||
+            (f.group == 'gateway.networking.k8s.io' && f.kind == 'HTTPRoute')) &&
           object.spec.to.all(t, t.group == '' && t.kind == 'Service'))
-      message: "a forge app's reference grant may only let security policies use its services"
+      message: "a forge app's reference grant may only let security policies and routes use its services"
     # Signed records live on these volumes, so they are encrypted at rest
     # and covered by the class's backups; an unset class would take the
     # cluster default.
