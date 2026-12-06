@@ -31,6 +31,14 @@ rules:
   - apiGroups: ["gateway.networking.k8s.io"]
     resources: ["httproutes"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # An app's own sign-in gate, and grants letting other apps' gates use its
+  # services: policy.yaml bounds both.
+  - apiGroups: ["gateway.envoyproxy.io"]
+    resources: ["securitypolicies"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources: ["referencegrants"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   # Read-only on pods and events, so a run can see why its own job failed.
   - apiGroups: [""]
     resources: ["pods", "pods/log", "events"]

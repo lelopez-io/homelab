@@ -33,6 +33,16 @@ spec:
       expression: "request.resource.group == 'gateway.networking.k8s.io' && request.resource.resource == 'httproutes'"
     - name: isClaim
       expression: "request.resource.group == '' && request.resource.resource == 'persistentvolumeclaims'"
+    - name: isGate
+      expression: "request.resource.group == 'gateway.envoyproxy.io' && request.resource.resource == 'securitypolicies'"
+    - name: isGrant
+      expression: "request.resource.group == 'gateway.networking.k8s.io' && request.resource.resource == 'referencegrants'"
+    # Everything the proxy calls on a gate's behalf: its OIDC provider and
+    # each JWT provider's key set.
+    - name: gateCalls
+      expression: >-
+        object.spec.?oidc.?provider.optMap(p, [p]).orValue([]) +
+        object.spec.?jwt.?providers.orValue([]).filter(p, has(p.remoteJWKS)).map(p, p.remoteJWKS)
     # The console gateway's release updates the game's datapack, the one
     # object outside its namespace it may touch; the platform creates it.
     - name: isGatewayDatapack
@@ -82,6 +92,36 @@ spec:
         (object.spec.?hostnames.orValue([]).size() > 0 &&
           object.spec.hostnames.all(h, h.startsWith(variables.repository + '.')))
       messageExpression: "'a forge route must name hosts starting with ' + variables.repository + '.'"
+    # A gate signs people in to the app's own routes. extAuth and the other
+    # filters are left out, so it cannot send requests elsewhere.
+    # Both OIDC endpoints are required: without one, the controller fetches
+    # the issuer's discovery document itself, past any ReferenceGrant.
+    - expression: >-
+        !variables.isGate || request.operation == 'DELETE' ||
+        (object.spec.all(k, k in ['targetRefs', 'oidc', 'jwt', 'authorization']) &&
+          object.spec.?targetRefs.orValue([]).size() > 0 &&
+          object.spec.targetRefs.all(t,
+            t.group == 'gateway.networking.k8s.io' && t.kind == 'HTTPRoute') &&
+          (!has(object.spec.oidc) ||
+            (has(object.spec.oidc.provider.authorizationEndpoint) &&
+              has(object.spec.oidc.provider.tokenEndpoint))))
+      message: "a forge app's security policy may only target its own routes with jwt, authorization, and oidc with both endpoints set"
+    # The proxy sits in the pod network, so a URL it dials could reach any
+    # pod. Through Services, a call to another namespace needs that
+    # namespace's ReferenceGrant.
+    - expression: >-
+        !variables.isGate || request.operation == 'DELETE' ||
+        variables.gateCalls.all(c, !has(c.backendRef) &&
+          c.?backendRefs.orValue([]).size() > 0 &&
+          c.backendRefs.all(r,
+            r.?group.orValue('') == '' && r.?kind.orValue('Service') == 'Service'))
+      message: "a forge app's security policy must reach its providers through Service backendRefs"
+    # An app lends its Services to other apps' gates and nothing more.
+    - expression: >-
+        !variables.isGrant || request.operation == 'DELETE' ||
+        (object.spec.from.all(f, f.group == 'gateway.envoyproxy.io' && f.kind == 'SecurityPolicy') &&
+          object.spec.to.all(t, t.group == '' && t.kind == 'Service'))
+      message: "a forge app's reference grant may only let security policies use its services"
     # Signed records live on these volumes, so they are encrypted at rest
     # and covered by the class's backups; an unset class would take the
     # cluster default.

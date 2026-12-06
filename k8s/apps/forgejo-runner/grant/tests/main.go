@@ -53,6 +53,8 @@ var kinds = map[string][3]string{
 	"persistentvolumeclaims": {"", "PersistentVolumeClaim", "persistentvolumeclaims"},
 	"httproutes":             {"gateway.networking.k8s.io", "HTTPRoute", "httproutes"},
 	"configmaps":             {"", "ConfigMap", "configmaps"},
+	"securitypolicies":       {"gateway.envoyproxy.io", "SecurityPolicy", "securitypolicies"},
+	"referencegrants":        {"gateway.networking.k8s.io", "ReferenceGrant", "referencegrants"},
 }
 
 func must(err error) {
