@@ -1,0 +1,79 @@
+# Judged by policy.yaml: an app's sign-in gate, and the grant another app
+# gives it to reach its identity provider.
+- name: "gate signing in through another app's provider"
+  want: admit
+  resource: securitypolicies
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"targetRefs":[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute","name":"site"}],"oidc":{"provider":{"issuer":"https://idp.example/dex","authorizationEndpoint":"https://idp.example/dex/auth","tokenEndpoint":"http://idp.idp.svc.cluster.local:5556/dex/token","backendRefs":[{"kind":"Service","name":"idp","namespace":"idp","port":5556}]},"clientID":"site","clientSecret":{"name":"site-oidc"},"redirectURL":"https://site.dev.example/oauth2/callback"},"jwt":{"providers":[{"name":"idp","issuer":"https://idp.example/dex","remoteJWKS":{"uri":"http://idp.idp.svc.cluster.local:5556/dex/keys","backendRefs":[{"kind":"Service","name":"idp","namespace":"idp","port":5556}]}}]},"authorization":{"defaultAction":"Deny","rules":[{"action":"Allow","principal":{"jwt":{"provider":"idp","claims":[{"name":"email","values":["a@example.com"]}]}}}]}}}
+- name: "gate with a local key set"
+  want: admit
+  resource: securitypolicies
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"targetRefs":[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute","name":"site"}],"jwt":{"providers":[{"name":"idp","localJWKS":{"type":"Inline","inline":"{}"}}]}}}
+- name: "gate in a namespace the repository does not own"
+  want: deny
+  resource: securitypolicies
+  namespace: plex
+  labels: {"pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"targetRefs":[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute","name":"plex"}]}}
+- name: "gate on the gateway itself"
+  want: deny
+  resource: securitypolicies
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"targetRefs":[{"group":"gateway.networking.k8s.io","kind":"Gateway","name":"home"}]}}
+- name: "gate selecting routes by label"
+  want: deny
+  resource: securitypolicies
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"targetSelectors":[{"kind":"HTTPRoute","matchLabels":{"a":"b"}}]}}
+- name: "gate with external authorization"
+  want: deny
+  resource: securitypolicies
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"targetRefs":[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute","name":"site"}],"extAuth":{"http":{"backendRefs":[{"name":"x","port":80}]}}}}
+- name: "gate whose provider is a bare URL"
+  want: deny
+  resource: securitypolicies
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"targetRefs":[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute","name":"site"}],"oidc":{"provider":{"issuer":"https://idp.example","authorizationEndpoint":"https://idp.example/auth","tokenEndpoint":"http://forgejo-http.forgejo.svc:3000/x"},"clientID":"site","clientSecret":{"name":"s"}}}}
+- name: "gate whose key set is a bare URL"
+  want: deny
+  resource: securitypolicies
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"targetRefs":[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute","name":"site"}],"jwt":{"providers":[{"name":"idp","remoteJWKS":{"uri":"http://forgejo-http.forgejo.svc:3000/keys"}}]}}}
+- name: "gate whose provider is a Backend, which may name any address"
+  want: deny
+  resource: securitypolicies
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"targetRefs":[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute","name":"site"}],"oidc":{"provider":{"issuer":"https://idp.example","authorizationEndpoint":"https://idp.example/auth","tokenEndpoint":"http://idp:5556/token","backendRefs":[{"group":"gateway.envoyproxy.io","kind":"Backend","name":"b"}]},"clientID":"site","clientSecret":{"name":"s"}}}}
+- name: "gate using the single backendRef field"
+  want: deny
+  resource: securitypolicies
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"targetRefs":[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute","name":"site"}],"oidc":{"provider":{"issuer":"https://idp.example","authorizationEndpoint":"https://idp.example/auth","tokenEndpoint":"http://idp:5556/token","backendRef":{"name":"x","namespace":"forgejo","port":3000},"backendRefs":[{"name":"idp","port":5556}]},"clientID":"site","clientSecret":{"name":"s"}}}}
+- name: "grant lending a service to other apps' gates"
+  want: admit
+  resource: referencegrants
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"from":[{"group":"gateway.envoyproxy.io","kind":"SecurityPolicy","namespace":"other-dev"}],"to":[{"group":"","kind":"Service","name":"idp"}]}}
+- name: "grant lending a service to routes"
+  want: deny
+  resource: referencegrants
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"from":[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute","namespace":"other-dev"}],"to":[{"group":"","kind":"Service"}]}}
+- name: "grant lending secrets"
+  want: deny
+  resource: referencegrants
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"from":[{"group":"gateway.envoyproxy.io","kind":"SecurityPolicy","namespace":"other-dev"}],"to":[{"group":"","kind":"Secret"}]}}
+- name: "grant in a namespace the repository does not own"
+  want: deny
+  resource: referencegrants
+  namespace: forgejo
+  labels: {"pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"from":[{"group":"gateway.envoyproxy.io","kind":"SecurityPolicy","namespace":"site-dev"}],"to":[{"group":"","kind":"Service"}]}}
+- name: "gate leaving the controller to discover its provider"
+  want: deny
+  resource: securitypolicies
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"targetRefs":[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute","name":"site"}],"oidc":{"provider":{"issuer":"https://forgejo-http.forgejo.svc.cluster.local:3000/x","backendRefs":[{"name":"idp","port":5556}]},"clientID":"site","clientSecret":{"name":"s"}}}}
