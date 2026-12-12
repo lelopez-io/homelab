@@ -91,7 +91,7 @@ spec:
                           limits: {memory: 256Mi}
   values:
     image:
-      tag: "2.0.77@sha256:35237d3cb047107cecbf7a8ef6c4fab41acc65548b65526a1b15a5dd0cb670be"
+      tag: "2.1.25@sha256:edf9f40a4b5fbd549a577448ad4fc9f44a0b0c01087bfd090a327ab9e8b08384"
       pullPolicy: IfNotPresent
     # 845 is the user the image ships, and the save volume already belongs
     # to it. The chart's names are swapped: securityContext lands on the
