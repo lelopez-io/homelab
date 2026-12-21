@@ -1,7 +1,7 @@
 ---
 # A forge run reads only inside namespaces its owner holds: forge/owner,
-# pinned by policy.yaml, names the one group bound here. Existing
-# namespaces are covered, and a new one gets its binding within seconds.
+# pinned by policy.yaml, names the one group bound here. A release right
+# after its namespace is created can be refused until the binding lands.
 apiVersion: policies.kyverno.io/v1
 kind: GeneratingPolicy
 metadata:

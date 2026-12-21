@@ -59,6 +59,6 @@
   want: admit
   as: "forge:repo:${FORGE_OWNER}/oyecalli:ref:refs/tags/v1.0.0"
   namespace: oyecalli
-  labels: {"forge/repository":"oyecalli"}
+  labels: {"forge/repository":"oyecalli","forge/owner":"${FORGE_OWNER}"}
   resource: configmaps
   object: {"metadata":{"name":"gateway-config","namespace":"oyecalli"}}

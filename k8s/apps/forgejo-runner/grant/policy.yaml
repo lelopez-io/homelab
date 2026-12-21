@@ -58,7 +58,7 @@ spec:
         variables.isGatewayDatapack ||
         (variables.labels[?'forge/repository'].orValue('') == variables.repository &&
           (variables.isNamespace ||
-            variables.labels[?'forge/owner'].orValue(variables.owner) == variables.owner))
+            variables.labels[?'forge/owner'].orValue('') == variables.owner))
       messageExpression: "'a forge run may only touch namespaces labelled forge/repository=' + variables.repository + ' and owned by ' + variables.owner"
     - expression: >-
         !variables.isNamespace || request.operation == 'DELETE' ||
