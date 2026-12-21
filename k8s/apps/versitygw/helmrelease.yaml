@@ -45,6 +45,15 @@ spec:
     auth:
       existingSecret: versitygw-root
 
+    # An app's key reaches only its own bucket, which holds that app's secrets.
+    # The admin port stays in the pod: networkpolicy.yaml admits 7070 alone.
+    iam:
+      enabled: true
+      type: internal
+    admin:
+      enabled: true
+      port: 7071
+
     gateway:
       backend:
         type: posix
