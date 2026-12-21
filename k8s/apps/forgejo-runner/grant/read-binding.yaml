@@ -1,0 +1,37 @@
+---
+# A forge run reads only inside namespaces its owner's repositories hold.
+# Every forge namespace gets this RoleBinding, kept in sync, including those
+# that existed before it. A namespace a run creates gets it within seconds.
+apiVersion: policies.kyverno.io/v1
+kind: GeneratingPolicy
+metadata:
+  name: forge-runs-read
+spec:
+  matchConditions:
+    - name: forge
+      expression: "'forge/repository' in object.metadata.?labels.orValue({})"
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["namespaces"]
+  evaluation:
+    synchronize:
+      enabled: true
+    generateExisting:
+      enabled: true
+  variables:
+    - name: binding
+      expression: >-
+        {"apiVersion": "rbac.authorization.k8s.io/v1", "kind": "RoleBinding",
+         "metadata": {"name": "forge-runs-read"},
+         "subjects": [
+           {"kind": "Group", "apiGroup": "rbac.authorization.k8s.io",
+            "name": "forge:${FORGE_OWNER}"},
+           {"kind": "Group", "apiGroup": "rbac.authorization.k8s.io",
+            "name": "forge:${FORGE_OWNER_2:-unset:}"}],
+         "roleRef": {"apiGroup": "rbac.authorization.k8s.io",
+                     "kind": "ClusterRole", "name": "forge-runs-read"}}
+  generate:
+    - expression: "generator.Apply(object.metadata.name, [variables.binding])"
