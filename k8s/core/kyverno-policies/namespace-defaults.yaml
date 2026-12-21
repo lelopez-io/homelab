@@ -9,6 +9,12 @@ spec:
   matchConditions:
     - name: not-forge
       expression: "!('forge/repository' in object.metadata.?labels.orValue({}))"
+    # The repo writes this namespace's defaults under the same names. Two
+    # writers overwrite each other, and Kyverno's copy wins.
+    - name: not-own-defaults
+      expression: >-
+        !('platform.example/own-defaults' in
+          object.metadata.?labels.orValue({}))
   matchConstraints:
     resourceRules:
       - apiGroups: [""]
