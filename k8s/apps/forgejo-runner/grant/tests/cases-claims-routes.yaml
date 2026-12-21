@@ -62,3 +62,13 @@
   resource: httproutes
   labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
   object: {"spec":{"parentRefs":[{"name":"home","namespace":"envoy-gateway-system"}],"hostnames":["site.client.example"]}}
+- name: "claim in a same-named repository's namespace of another owner"
+  want: deny
+  resource: persistentvolumeclaims
+  labels: {"forge/repository":"site","forge/owner":"other","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"storageClassName":"longhorn-encrypted","resources":{"requests":{"storage":"1Gi"}}}}
+- name: "claim in its own owner's namespace"
+  want: admit
+  resource: persistentvolumeclaims
+  labels: {"forge/repository":"site","forge/owner":"owner","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"storageClassName":"longhorn-encrypted","resources":{"requests":{"storage":"1Gi"}}}}

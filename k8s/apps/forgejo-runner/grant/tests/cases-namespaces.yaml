@@ -60,8 +60,8 @@
   operation: UPDATE
   object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site"}}}
   old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site"}}}
-- name: "update an unlabelled namespace, adding its own owner"
-  want: admit
+- name: "update an unlabelled namespace, claiming it for its own owner"
+  want: deny
   resource: namespaces
   operation: UPDATE
   object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner"}}}
