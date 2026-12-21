@@ -30,6 +30,9 @@ spec:
       # The image ships no user and the runtime does not need one: celld
       # binds 8080 and 8081, both unprivileged, and the only path it writes
       # is the scratch volume, which fsGroup makes group-writable.
+      # A stopping process hands its cells to peers and seals its log, which
+      # celld allows 40 seconds by default; a kill before then loses the seal.
+      terminationGracePeriodSeconds: 60
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
@@ -39,9 +42,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: celld
-          # Mixed versions cannot share a fleet, so upgrades do not roll:
-          # scale to zero, edit the digest, scale back.
-          image: ghcr.io/denoland/celld:v0.5.1@sha256:9df15352bcbb92a8d73dabadc349383ccd3d7851b2ba4ccffe2c956f2f9fc93f
+          image: ghcr.io/denoland/celld:v0.6.3@sha256:22bca1b40a9e4c434cc149d8913d7eaafa9792961a8c05f9fecf921d416216dc
           args:
             - --bucket
             - s3://cells
@@ -62,18 +63,18 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.name
-            # The Secret is created out of band and is not tracked in this
-            # repo yet; key names mirror the versitygw credential.
+            # An account that owns only the fleet's bucket, from
+            # homelab-internal's bucket/app-account.sh.
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
                 secretKeyRef:
                   name: celld-bucket
-                  key: rootAccessKeyId
+                  key: accessKeyId
             - name: AWS_SECRET_ACCESS_KEY
               valueFrom:
                 secretKeyRef:
                   name: celld-bucket
-                  key: rootSecretAccessKey
+                  key: secretAccessKey
             - name: CELLD_WATCH
               value: /var/lib/celld/state
           ports:
