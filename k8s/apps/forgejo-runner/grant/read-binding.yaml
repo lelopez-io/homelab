@@ -1,7 +1,7 @@
 ---
-# A forge run reads only inside namespaces its owner's repositories hold.
-# Every forge namespace gets this RoleBinding, kept in sync, including those
-# that existed before it. A namespace a run creates gets it within seconds.
+# A forge run reads only inside namespaces its owner holds: forge/owner,
+# pinned by policy.yaml, names the one group bound here. Existing
+# namespaces are covered, and a new one gets its binding within seconds.
 apiVersion: policies.kyverno.io/v1
 kind: GeneratingPolicy
 metadata:
@@ -9,7 +9,9 @@ metadata:
 spec:
   matchConditions:
     - name: forge
-      expression: "'forge/repository' in object.metadata.?labels.orValue({})"
+      expression: >-
+        ['forge/repository', 'forge/owner'].all(k,
+          k in object.metadata.?labels.orValue({}))
   matchConstraints:
     resourceRules:
       - apiGroups: [""]
@@ -26,11 +28,8 @@ spec:
       expression: >-
         {"apiVersion": "rbac.authorization.k8s.io/v1", "kind": "RoleBinding",
          "metadata": {"name": "forge-runs-read"},
-         "subjects": [
-           {"kind": "Group", "apiGroup": "rbac.authorization.k8s.io",
-            "name": "forge:${FORGE_OWNER}"},
-           {"kind": "Group", "apiGroup": "rbac.authorization.k8s.io",
-            "name": "forge:${FORGE_OWNER_2:-unset:}"}],
+         "subjects": [{"kind": "Group", "apiGroup": "rbac.authorization.k8s.io",
+           "name": "forge:" + object.metadata.labels["forge/owner"]}],
          "roleRef": {"apiGroup": "rbac.authorization.k8s.io",
                      "kind": "ClusterRole", "name": "forge-runs-read"}}
   generate:
