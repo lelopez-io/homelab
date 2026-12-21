@@ -56,8 +56,10 @@ spec:
   validations:
     - expression: >-
         variables.isGatewayDatapack ||
-        variables.labels[?'forge/repository'].orValue('') == variables.repository
-      messageExpression: "'a forge run may only touch namespaces labelled forge/repository=' + variables.repository"
+        (variables.labels[?'forge/repository'].orValue('') == variables.repository &&
+          (variables.isNamespace ||
+            variables.labels[?'forge/owner'].orValue(variables.owner) == variables.owner))
+      messageExpression: "'a forge run may only touch namespaces labelled forge/repository=' + variables.repository + ' and owned by ' + variables.owner"
     - expression: >-
         !variables.isNamespace || request.operation == 'DELETE' ||
         variables.labels[?'pod-security.kubernetes.io/enforce'].orValue('') == 'restricted'
@@ -75,7 +77,7 @@ spec:
         !variables.isNamespace || request.operation == 'DELETE' ||
         (variables.labels[?'forge/owner'].orValue('') == variables.owner &&
           (request.operation != 'UPDATE' ||
-            oldObject.metadata.?labels.orValue({})[?'forge/owner'].orValue(variables.owner) == variables.owner)) ||
+            oldObject.metadata.?labels.orValue({})[?'forge/owner'].orValue('') == variables.owner)) ||
         (request.operation == 'UPDATE' &&
           !('forge/owner' in oldObject.metadata.?labels.orValue({})) &&
           !('forge/owner' in variables.labels))
