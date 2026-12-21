@@ -13,8 +13,8 @@ spec:
     # writers overwrite each other, and Kyverno's copy wins.
     - name: not-own-defaults
       expression: >-
-        !('platform.example/own-defaults' in
-          object.metadata.?labels.orValue({}))
+        object.metadata.?labels[?'platform.example/own-defaults']
+          .orValue('') != 'true'
   matchConstraints:
     resourceRules:
       - apiGroups: [""]

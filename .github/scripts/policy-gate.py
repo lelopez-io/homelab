@@ -371,6 +371,14 @@ def generate(gen_policies, docs):
 EXEMPT = "platform.example/netpol-exempt"
 
 
+def check_one_writer(docs, generated):
+    """The cluster's generator and Flux must never both write one object:
+    each reverts the other, and the generator's copy wins."""
+    key = lambda d: (d.get("kind"), meta(d).get("namespace"), meta(d)["name"])
+    for k in sorted({key(d) for d in docs} & {key(g) for g in generated}, key=str):
+        fail(f"{k[0]} {k[1]}/{k[2]} is both in the tree and generated; label the namespace platform.example/own-defaults")
+
+
 def check_namespace_policy(docs, generated, pods):
     """A namespace has policy when a NetworkPolicy that selects every pod
     exists in it, written in the tree or generated for it by the cluster.
@@ -450,6 +458,7 @@ def main():
     check_vaps(docs, candidates, table)
     check_pod_security(pods, table)
     check_namespace_policy(docs, generated, pods)
+    check_one_writer(docs, generated)
     if os.environ.get("GATE_OUT"):
         os.makedirs(os.environ["GATE_OUT"], exist_ok=True)
         dump(candidates, "all.yaml")
