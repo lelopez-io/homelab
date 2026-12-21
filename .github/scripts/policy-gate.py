@@ -376,7 +376,7 @@ def check_one_writer(docs, generated):
     each reverts the other, and the generator's copy wins."""
     key = lambda d: (d.get("kind"), meta(d).get("namespace"), meta(d)["name"])
     for k in sorted({key(d) for d in docs} & {key(g) for g in generated}, key=str):
-        fail(f"{k[0]} {k[1]}/{k[2]} is both in the tree and generated; label the namespace platform.example/own-defaults")
+        fail(f"{k[0]} {k[1]}/{k[2]} is both in the tree and generated; label the namespace platform.example/own-defaults: \"true\"")
 
 
 def check_namespace_policy(docs, generated, pods):
