@@ -27,12 +27,12 @@ spec:
                 matchLabels:
                   app.kubernetes.io/name: celld
               topologyKey: kubernetes.io/hostname
-      # The image ships no user and the runtime does not need one: celld
-      # binds 8080 and 8081, both unprivileged, and the only path it writes
-      # is the scratch volume, which fsGroup makes group-writable.
       # A stopping process hands its cells to peers and seals its log, which
       # celld allows 40 seconds by default; a kill before then loses the seal.
       terminationGracePeriodSeconds: 60
+      # The image ships no user and the runtime does not need one: celld
+      # binds 8080 and 8081, both unprivileged, and the only path it writes
+      # is the scratch volume, which fsGroup makes group-writable.
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
@@ -42,6 +42,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: celld
+          # Mixed versions cannot share a fleet, so upgrades do not roll:
+          # stop every pod, then let the new digest start them all.
           image: ghcr.io/denoland/celld:v0.6.3@sha256:22bca1b40a9e4c434cc149d8913d7eaafa9792961a8c05f9fecf921d416216dc
           args:
             - --bucket
