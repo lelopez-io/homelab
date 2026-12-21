@@ -29,3 +29,21 @@ spec:
     earlyRequestHeaders:
       remove:
         - X-Forwarded-For
+---
+# Forge apps on the LAN see the same headers as on the tunnel tiers: no
+# PROXY header arrives here, so only the client's forwarding header goes.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: lan-apps
+  namespace: envoy-gateway-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: home
+      sectionName: https-lan
+  headers:
+    earlyRequestHeaders:
+      remove:
+        - X-Forwarded-For
