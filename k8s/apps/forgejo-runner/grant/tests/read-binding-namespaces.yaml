@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Namespace
+metadata: {name: site-dev, labels: {forge/repository: site, forge/owner: owner}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: unowned, labels: {forge/repository: site}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: platform}
