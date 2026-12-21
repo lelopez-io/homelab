@@ -37,6 +37,16 @@
   resource: httproutes
   labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
   object: {"spec":{"parentRefs":[{"name":"home","namespace":"envoy-gateway-system","sectionName":"https-client"}],"hostnames":["site.client.example"]}}
+- name: "route on the LAN apps listener"
+  want: admit
+  resource: httproutes
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"parentRefs":[{"name":"home","namespace":"envoy-gateway-system","sectionName":"https-lan"}],"hostnames":["site.apps.lan.example"]}}
+- name: "route on the platform's LAN listener"
+  want: deny
+  resource: httproutes
+  labels: {"forge/repository":"site","pod-security.kubernetes.io/enforce":"restricted"}
+  object: {"spec":{"parentRefs":[{"name":"home","namespace":"envoy-gateway-system","sectionName":"https-sub"}],"hostnames":["site.lan.example"]}}
 - name: "route on the client listener with another repository's host"
   want: deny
   resource: httproutes

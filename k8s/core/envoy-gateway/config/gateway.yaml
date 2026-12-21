@@ -27,6 +27,26 @@ spec:
           selector:
             matchLabels:
               gateway.lan/routes: "true"
+    - name: https-lan
+      # Forge apps on the LAN, one level below the platform's names, so a
+      # repo named like a platform service cannot answer for it. The LAN
+      # wildcard record already resolves this zone to the gateway.
+      port: 443
+      protocol: HTTPS
+      hostname: "*.apps.${SUB_DOMAIN}"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: lan-apps-wildcard-tls
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchExpressions:
+              - key: forge/repository
+                operator: Exists
     - name: factorio
       # LAN game lane, moved off the nginx udp stream map.
       port: 34197
