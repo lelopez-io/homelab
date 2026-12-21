@@ -88,8 +88,8 @@ rules:
     resources: ["securitypolicies"]
     verbs: ["get", "list", "watch"]
 ---
-# Kyverno creates read-binding.yaml's RoleBindings, and RBAC lets it bind a
-# role it does not hold only through this one name.
+# Kyverno creates and watches read-binding.yaml's RoleBindings, and RBAC
+# lets it bind a role it does not hold only through this one name.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -101,3 +101,6 @@ rules:
     resources: ["clusterroles"]
     resourceNames: ["forge-runs-read"]
     verbs: ["bind"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["rolebindings"]
+    verbs: ["get", "list", "watch"]

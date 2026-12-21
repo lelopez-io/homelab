@@ -20,6 +20,8 @@ spec:
   variables:
     - name: repository
       expression: "request.userInfo.username.split(':')[2].split('/')[1]"
+    - name: owner
+      expression: "request.userInfo.username.split(':')[2].split('/')[0]"
     - name: isNamespace
       expression: "request.resource.group == '' && request.resource.resource == 'namespaces'"
     - name: labels
@@ -67,6 +69,17 @@ spec:
         (oldObject.metadata.?labels.orValue({})[?'forge/repository'].orValue('') == variables.repository &&
           variables.labels[?'forge/repository'] == oldObject.metadata.?labels.orValue({})[?'forge/repository'])
       message: "a forge run may only update a namespace that already carries its forge/repository label, unchanged"
+    # read-binding.yaml grants reads in a namespace to the group this label
+    # names, so a run sets it to its own owner once and never changes it.
+    - expression: >-
+        !variables.isNamespace || request.operation == 'DELETE' ||
+        (variables.labels[?'forge/owner'].orValue('') == variables.owner &&
+          (request.operation != 'UPDATE' ||
+            oldObject.metadata.?labels.orValue({})[?'forge/owner'].orValue(variables.owner) == variables.owner)) ||
+        (request.operation == 'UPDATE' &&
+          !('forge/owner' in oldObject.metadata.?labels.orValue({})) &&
+          !('forge/owner' in variables.labels))
+      messageExpression: "'a forge app\\'s namespace must carry forge/owner=' + variables.owner"
     # The gateway's listeners admit routes from namespaces by this label, so a
     # run that set it would open them to itself.
     - expression: >-
