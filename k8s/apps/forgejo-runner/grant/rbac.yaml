@@ -26,8 +26,9 @@ rules:
   - apiGroups: ["networking.k8s.io"]
     resources: ["networkpolicies"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-  # Routes for the dev tier and client domains only: policy.yaml refuses
-  # any parentRef but the gateway's https-dev and https-client listeners.
+  # Routes for the dev tier, client domains and LAN apps only: policy.yaml
+  # refuses any parentRef but the gateway's https-dev, https-client and
+  # https-lan listeners.
   - apiGroups: ["gateway.networking.k8s.io"]
     resources: ["httproutes"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]

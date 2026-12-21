@@ -82,9 +82,9 @@ spec:
           p.?namespace.orValue('envoy-gateway-system') == 'envoy-gateway-system' &&
           p.?group.orValue('gateway.networking.k8s.io') == 'gateway.networking.k8s.io' &&
           p.?kind.orValue('Gateway') == 'Gateway' &&
-          p.?sectionName.orValue('') in ['https-dev', 'https-client'] &&
+          p.?sectionName.orValue('') in ['https-dev', 'https-client', 'https-lan'] &&
           !has(p.port))
-      message: "a forge app's route may only attach to the home gateway's https-dev or https-client listener"
+      message: "a forge app's route may only attach to the home gateway's https-dev, https-client or https-lan listener"
     # The listener's hostname pin bounds the suffix; the dot keeps one
     # repository's prefix from covering another whose name extends it.
     - expression: >-
