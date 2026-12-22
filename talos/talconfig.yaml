@@ -106,12 +106,16 @@ controlPlane:
                     username:
                       claim: sub
                       prefix: "forge:"
-                    # One group for every run of the owner's repositories, so
-                    # one ClusterRoleBinding in k8s/apps/forgejo-runner covers
-                    # them all.
+                    # forge:<owner> on every run, plus forge:<owner>:<env> and
+                    # forge:repo:<owner>/<repo>:<env> on a v* tag or dev push.
+                    # Owners hold no : or /; the API server drops '' groups.
                     groups:
-                      claim: repository_owner
-                      prefix: "forge:"
+                      expression: >-
+                        ['forge:' + claims.repository_owner] +
+                        ['forge:' + claims.repository_owner,
+                         'forge:repo:' + claims.sub.split(':')[1]].map(g,
+                          claims.ref_type == 'tag' && claims.ref.startsWith('refs/tags/v') ? g + ':prod' :
+                          claims.ref == 'refs/heads/dev' && claims.event_name == 'push' ? g + ':dev' : '')
                   # Release tags gate anything public or production: only v* is
                   # protected on the forge. The second owner's dev branch is the one
                   # exception, from a push: pull_request_target carries the base ref.
