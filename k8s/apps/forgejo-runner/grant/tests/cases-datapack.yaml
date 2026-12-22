@@ -59,6 +59,14 @@
   want: admit
   as: "forge:repo:${FORGE_OWNER}/oyecalli:ref:refs/tags/v1.0.0"
   namespace: oyecalli
-  labels: {"forge/repository":"oyecalli","forge/owner":"${FORGE_OWNER}"}
+  labels: {"forge/repository":"oyecalli","forge/env":"prod","forge/owner":"${FORGE_OWNER}"}
   resource: configmaps
   object: {"metadata":{"name":"gateway-config","namespace":"oyecalli"}}
+- name: "gateway dev run updates the datapack"
+  want: deny
+  as: "forge:repo:${FORGE_OWNER}/oyecalli:ref:refs/heads/dev"
+  namespace: minecraft
+  resource: configmaps
+  operation: UPDATE
+  object: {"metadata":{"name":"minecraft-datapack","namespace":"minecraft"}}
+  old: {"metadata":{"name":"minecraft-datapack","namespace":"minecraft"}}

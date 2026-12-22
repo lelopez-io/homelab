@@ -117,7 +117,7 @@ func main() {
 		}
 		who := c.As
 		if who == "" {
-			who = "forge:repo:owner/site"
+			who = "forge:repo:owner/site:ref:refs/heads/dev"
 		}
 		ns := c.Namespace
 		if ns == "" {

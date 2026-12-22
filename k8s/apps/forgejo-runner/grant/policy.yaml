@@ -22,6 +22,12 @@ spec:
       expression: "request.userInfo.username.split(':')[2].split('/')[1]"
     - name: owner
       expression: "request.userInfo.username.split(':')[2].split('/')[0]"
+    # The token's sub ends in :ref:<ref>; the issuer admits only v* tags and
+    # the dev branch, and anything else gets no environment.
+    - name: env
+      expression: >-
+        request.userInfo.username.endsWith(':ref:refs/heads/dev') ? 'dev' :
+        request.userInfo.username.contains(':ref:refs/tags/v') ? 'prod' : ''
     - name: isNamespace
       expression: "request.resource.group == '' && request.resource.resource == 'namespaces'"
     - name: labels
@@ -60,6 +66,16 @@ spec:
           (variables.isNamespace ||
             variables.labels[?'forge/owner'].orValue('') == variables.owner))
       messageExpression: "'a forge run may only touch namespaces labelled forge/repository=' + variables.repository + ' and owned by ' + variables.owner"
+    # A run writes only its own environment, so a dev push cannot reach prod.
+    # The label is set at creation and never changed by a run; the game's
+    # datapack sits outside forge namespaces and is prod.
+    - expression: >-
+        variables.env != '' &&
+        (variables.isGatewayDatapack ? variables.env == 'prod' :
+          variables.labels[?'forge/env'].orValue('') == variables.env &&
+          (!variables.isNamespace || request.operation != 'UPDATE' ||
+            oldObject.metadata.?labels.orValue({})[?'forge/env'].orValue('') == variables.env))
+      messageExpression: "'a forge run may only touch namespaces labelled forge/env=' + (variables.env == '' ? '<none: not a v* tag or the dev branch>' : variables.env) + ', and may not change that label'"
     - expression: >-
         !variables.isNamespace || request.operation == 'DELETE' ||
         variables.labels[?'pod-security.kubernetes.io/enforce'].orValue('') == 'restricted'
