@@ -11,6 +11,7 @@ metadata:
   name: oyecalli
   labels:
     forge/repository: oyecalli
+    forge/env: prod
     forge/egress: none
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/audit: restricted

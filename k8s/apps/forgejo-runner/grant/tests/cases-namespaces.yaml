@@ -3,78 +3,161 @@
   want: admit
   resource: namespaces
   operation: CREATE
-  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/egress":"none"}}}
+  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev","forge/owner":"owner","forge/egress":"none"}}}
 - name: "update own namespace, adding forge/egress=none"
   want: admit
   resource: namespaces
   operation: UPDATE
-  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/egress":"none"}}}
-  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner"}}}
+  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev","forge/owner":"owner","forge/egress":"none"}}}
+  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev","forge/owner":"owner"}}}
 - name: "update own namespace, forge/egress=none kept"
   want: admit
   resource: namespaces
   operation: UPDATE
-  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/egress":"none"}}}
-  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/egress":"none"}}}
+  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev","forge/owner":"owner","forge/egress":"none"}}}
+  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev","forge/owner":"owner","forge/egress":"none"}}}
 - name: "update a namespace the repository does not carry yet"
   want: deny
   resource: namespaces
   operation: UPDATE
-  object: {"metadata":{"name":"flux-system","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/egress":"none"}}}
+  object: {"metadata":{"name":"flux-system","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev","forge/owner":"owner","forge/egress":"none"}}}
   old: {"metadata":{"name":"flux-system","labels":{"pod-security.kubernetes.io/enforce":"restricted"}}}
 - name: "update changing the repository label"
   want: deny
   resource: namespaces
   operation: UPDATE
   object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"other"}}}
-  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner"}}}
+  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev","forge/owner":"owner"}}}
 - name: "update removing the repository label"
   want: deny
   resource: namespaces
   operation: UPDATE
   object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted"}}}
-  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner"}}}
+  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev","forge/owner":"owner"}}}
 - name: "create with a gateway.lan/ label"
   want: deny
   resource: namespaces
   operation: CREATE
-  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","gateway.lan/routes":"true"}}}
+  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev","forge/owner":"owner","gateway.lan/routes":"true"}}}
 - name: "create without restricted enforcement"
   want: deny
   resource: namespaces
   operation: CREATE
-  object: {"metadata":{"name":"site-dev","labels":{"forge/repository":"site","forge/owner":"owner"}}}
+  object: {"metadata":{"name":"site-dev","labels":{"forge/repository":"site","forge/env":"dev","forge/owner":"owner"}}}
 - name: "create own namespace without forge/owner"
   want: deny
   resource: namespaces
   operation: CREATE
-  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site"}}}
+  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev"}}}
 - name: "create own namespace naming another owner"
   want: deny
   resource: namespaces
   operation: CREATE
-  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"other"}}}
+  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev","forge/owner":"other"}}}
 - name: "update an unlabelled namespace, leaving forge/owner off"
   want: admit
   resource: namespaces
   operation: UPDATE
-  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site"}}}
-  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site"}}}
+  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev"}}}
+  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev"}}}
 - name: "update an unlabelled namespace, claiming it for its own owner"
   want: deny
   resource: namespaces
   operation: UPDATE
-  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner"}}}
-  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site"}}}
+  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev","forge/owner":"owner"}}}
+  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev"}}}
 - name: "update dropping forge/owner"
   want: deny
   resource: namespaces
   operation: UPDATE
-  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site"}}}
-  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner"}}}
+  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev"}}}
+  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev","forge/owner":"owner"}}}
 - name: "update taking a same-named repository's namespace from another owner"
   want: deny
   resource: namespaces
   operation: UPDATE
+  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev","forge/owner":"owner"}}}
+  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/env":"dev","forge/owner":"other"}}}
+# Judged by policy.yaml: forge/env, the environment a run may write.
+- name: "create own namespace without forge/env"
+  want: deny
+  resource: namespaces
+  operation: CREATE
   object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner"}}}
-  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"other"}}}
+- name: "dev run creates a prod namespace"
+  want: deny
+  resource: namespaces
+  operation: CREATE
+  object: {"metadata":{"name":"site","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/env":"prod"}}}
+- name: "tag run creates a prod namespace"
+  want: admit
+  as: "forge:repo:owner/site:ref:refs/tags/v1.2.0"
+  resource: namespaces
+  operation: CREATE
+  object: {"metadata":{"name":"site","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/env":"prod"}}}
+- name: "dev run moves its namespace to prod"
+  want: deny
+  resource: namespaces
+  operation: UPDATE
+  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/env":"prod"}}}
+  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/env":"dev"}}}
+- name: "tag run moves its namespace to dev"
+  want: deny
+  as: "forge:repo:owner/site:ref:refs/tags/v1.2.0"
+  resource: namespaces
+  operation: UPDATE
+  object: {"metadata":{"name":"site","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/env":"dev"}}}
+  old: {"metadata":{"name":"site","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/env":"prod"}}}
+- name: "update removing forge/env"
+  want: deny
+  resource: namespaces
+  operation: UPDATE
+  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner"}}}
+  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/env":"dev"}}}
+- name: "update claiming an unlabelled namespace's forge/env"
+  want: deny
+  resource: namespaces
+  operation: UPDATE
+  object: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/env":"dev"}}}
+  old: {"metadata":{"name":"site-dev","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner"}}}
+- name: "dev run writes its dev namespace"
+  want: admit
+  resource: configmaps
+  labels: {"forge/repository":"site","forge/owner":"owner","forge/env":"dev"}
+  object: {"metadata":{"name":"app"}}
+- name: "dev run writes its prod namespace"
+  want: deny
+  namespace: site
+  resource: configmaps
+  labels: {"forge/repository":"site","forge/owner":"owner","forge/env":"prod"}
+  object: {"metadata":{"name":"app"}}
+- name: "tag run writes its prod namespace"
+  want: admit
+  as: "forge:repo:owner/site:ref:refs/tags/v1.2.0"
+  namespace: site
+  resource: configmaps
+  labels: {"forge/repository":"site","forge/owner":"owner","forge/env":"prod"}
+  object: {"metadata":{"name":"app"}}
+- name: "tag run writes a dev namespace"
+  want: deny
+  as: "forge:repo:owner/site:ref:refs/tags/v1.2.0"
+  resource: configmaps
+  labels: {"forge/repository":"site","forge/owner":"owner","forge/env":"dev"}
+  object: {"metadata":{"name":"app"}}
+- name: "run writes a namespace without forge/env"
+  want: deny
+  resource: configmaps
+  labels: {"forge/repository":"site","forge/owner":"owner"}
+  object: {"metadata":{"name":"app"}}
+- name: "run from another branch has no environment"
+  want: deny
+  as: "forge:repo:owner/site:ref:refs/heads/main"
+  resource: configmaps
+  labels: {"forge/repository":"site","forge/owner":"owner","forge/env":"dev"}
+  object: {"metadata":{"name":"app"}}
+- name: "run whose identity names no ref"
+  want: deny
+  as: "forge:repo:owner/site"
+  resource: configmaps
+  labels: {"forge/repository":"site","forge/owner":"owner","forge/env":"dev"}
+  object: {"metadata":{"name":"app"}}
