@@ -10,5 +10,4 @@ resources:
   - forgejo
   - forgejo-runner
   - versitygw
-  - celld
   - plane
