@@ -193,8 +193,9 @@ spec:
               - key: forge/repository
                 operator: Exists
     - name: https-client
-      # A client's own domain, served the way the dev tier is: forge apps
-      # attach here, and the grant holds each to hosts named for its repo.
+      # A client's own domain: only prod forge namespaces attach here, so a
+      # dev push cannot claim a live hostname, and the grant holds each to
+      # hosts named for its repo.
       port: 4443
       protocol: HTTPS
       hostname: "*.${CLIENT_DOMAIN}"
@@ -211,3 +212,6 @@ spec:
             matchExpressions:
               - key: forge/repository
                 operator: Exists
+              - key: forge/env
+                operator: In
+                values: ["prod"]

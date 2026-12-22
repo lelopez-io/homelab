@@ -149,6 +149,18 @@
   resource: configmaps
   labels: {"forge/repository":"site","forge/owner":"owner"}
   object: {"metadata":{"name":"app"}}
+- name: "dev run relabels a prod namespace as dev"
+  want: deny
+  resource: namespaces
+  operation: UPDATE
+  object: {"metadata":{"name":"site","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/env":"dev"}}}
+  old: {"metadata":{"name":"site","labels":{"pod-security.kubernetes.io/enforce":"restricted","forge/repository":"site","forge/owner":"owner","forge/env":"prod"}}}
+- name: "run from a branch named like dev has no environment"
+  want: deny
+  as: "forge:repo:owner/site:ref:refs/heads/dev-x"
+  resource: configmaps
+  labels: {"forge/repository":"site","forge/owner":"owner","forge/env":"dev"}
+  object: {"metadata":{"name":"app"}}
 - name: "run from another branch has no environment"
   want: deny
   as: "forge:repo:owner/site:ref:refs/heads/main"
