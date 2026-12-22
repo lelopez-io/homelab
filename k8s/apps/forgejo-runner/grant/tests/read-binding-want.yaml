@@ -10,7 +10,23 @@ roleRef:
 subjects:
     - apiGroup: rbac.authorization.k8s.io
       kind: Group
-      name: forge:owner
+      name: forge:owner:dev
+
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: forge-runs-read
+    namespace: site
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: ClusterRole
+    name: forge-runs-read
+subjects:
+    - apiGroup: rbac.authorization.k8s.io
+      kind: Group
+      name: forge:owner:prod
 
 ---
 

@@ -1,7 +1,7 @@
 ---
-# A forge run reads only inside namespaces its owner holds: forge/owner,
-# pinned by policy.yaml, names the one group bound here. A release right
-# after its namespace is created can be refused until the binding lands.
+# A forge run reads only inside its owner's namespaces of its environment:
+# forge/owner and forge/env, pinned by policy.yaml, name the token group
+# bound here. A release right after namespace creation can race the binding.
 apiVersion: policies.kyverno.io/v1
 kind: GeneratingPolicy
 metadata:
@@ -10,7 +10,7 @@ spec:
   matchConditions:
     - name: forge
       expression: >-
-        ['forge/repository', 'forge/owner'].all(k,
+        ['forge/repository', 'forge/owner', 'forge/env'].all(k,
           k in object.metadata.?labels.orValue({}))
   matchConstraints:
     resourceRules:
@@ -29,7 +29,8 @@ spec:
         {"apiVersion": "rbac.authorization.k8s.io/v1", "kind": "RoleBinding",
          "metadata": {"name": "forge-runs-read"},
          "subjects": [{"kind": "Group", "apiGroup": "rbac.authorization.k8s.io",
-           "name": "forge:" + object.metadata.labels["forge/owner"]}],
+           "name": "forge:" + object.metadata.labels["forge/owner"] + ":" +
+             object.metadata.labels["forge/env"]}],
          "roleRef": {"apiGroup": "rbac.authorization.k8s.io",
                      "kind": "ClusterRole", "name": "forge-runs-read"}}
   generate:
