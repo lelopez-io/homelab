@@ -53,8 +53,8 @@ spec:
       type: Recreate
 
     image:
-      tag: "15.0.9"
-      digest: sha256:caf1bca332f95cdcf124227a4bfa3b49bbbfbbc8a5e4a97406921cb581165413
+      tag: "15.0.15"
+      digest: sha256:976f532ed1953db0464b45f7efacaf5a28da77b57cd2ce56fb5c00a4bc2d8507
 
     # The rootless image runs as uid 1000 and the data volume is group 1000, so
     # this pins the context instead of moving it. The chart applies it to its
