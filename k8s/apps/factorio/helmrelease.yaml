@@ -119,9 +119,12 @@ spec:
       enabled: true
       dataDir:
         existingClaim: factorio-data-encrypted
+    # The server makes this save on first start and leaves older saves in
+    # place. Back to the previous world: save_name
+    # "2024.10.23--factorio--olm-space-age" and generate_new_save false.
     factorioServer:
-      save_name: "2024.10.23--factorio--olm-space-age"
-      generate_new_save: false
+      save_name: "2026.12.23--factorio--olm-space-age-2"
+      generate_new_save: true
       load_latest_save: false
     server_settings:
       name: "Openlandmark"
@@ -139,8 +142,6 @@ spec:
     rcon:
       password: ""
       passwordSecret: factorio-rcon
-    map_gen_settings:
-      seed: 1853500214
     admin_list:
       - lelopez
     resources:
