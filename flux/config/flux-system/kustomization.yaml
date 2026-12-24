@@ -17,13 +17,13 @@ configMapGenerator:
 # Steps in k8s/core/pinned-images.md.
 images:
 - name: ghcr.io/fluxcd/source-controller
-  newTag: v1.7.4@sha256:16f21ac1795528df80ddef51ccbb14a57b78ea26e66dc8551636ef9a3cec71b3
+  newTag: v1.9.6@sha256:6a6693172589f8ff26123a231d5fa6ceb194a6efb4dc647cdf057c959f76a2e3
 - name: ghcr.io/fluxcd/kustomize-controller
-  newTag: v1.7.3@sha256:e8ca82d66dafdd8ef77e0917f4adec53478075130ac61264dc0f91eb0f8cb6ce
+  newTag: v1.9.6@sha256:2ebeaa341da77d52b6abbbba5efcee0450d47f8b42f0e6f33b08f9020262d606
 - name: ghcr.io/fluxcd/helm-controller
-  newTag: v1.4.5@sha256:d8d8fc2fb46c554e28071f1e4879be33491e71fdd3e0e41f61bb494a72c6dffc
+  newTag: v1.6.5@sha256:0d52fff5c4d476277b8fcb6beb9041e269adb5db943fe69f5a806ea0c92b1511
 - name: ghcr.io/fluxcd/notification-controller
-  newTag: v1.7.5@sha256:ba723a55f7c7c7feedd50bb5db0ff2dd9a3b0ae85b50f61a0457184025b38c54
+  newTag: v1.9.4@sha256:840f318265ee26f0d2c48a158bf7896b22aa4e998e320a18646309f0e40b15da
 patches:
   # Every controller runs non-root with the default seccomp profile and
   # no capabilities, so the namespace enforces what its pods already
