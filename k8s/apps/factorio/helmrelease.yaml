@@ -142,6 +142,17 @@ spec:
     rcon:
       password: ""
       passwordSecret: factorio-rcon
+    # The chart's map settings predate Factorio 2.1, which refuses to create
+    # a map without these keys. The values are the game's own defaults from
+    # its map-settings.example.json; null drops keys 2.1 no longer has.
+    map_settings:
+      enemy_expansion:
+        min_expansion_distance: 3
+        evolution_group_size_factor: 8.0
+        build_base_unit_dispatch_cooldown: 1800
+      pollution:
+        max_pollution_to_restore_trees: null
+      steering: null
     admin_list:
       - lelopez
     resources:
